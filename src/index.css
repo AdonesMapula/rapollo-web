@@ -1,16 +1,180 @@
 @import "tailwindcss";
 
+@theme {
+  --color-rapollo-dark: #0C0C0C;
+  --color-rapollo-surface: #111111;
+  --color-rapollo-elevated: #181818;
+  --color-rapollo-border: #262626;
+  --color-rapollo-muted: #737373;
+  --color-rapollo-accent: #B91C1C;
+  --color-rapollo-accent-dim: #7F1D1D;
+  --color-rapollo-white: #FAFAFA;
+}
+
 :root {
-  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif, Hanuman;
-  line-height: 1.5;
+  --rapollo-dark: #0C0C0C;
+  --rapollo-surface: #111111;
+  --rapollo-elevated: #181818;
+  --rapollo-border: #262626;
+  --rapollo-muted: #737373;
+  --rapollo-accent: #B91C1C;
+  --rapollo-accent-dim: #7F1D1D;
+  font-family: "DM Sans", system-ui, sans-serif;
+  line-height: 1.55;
   font-weight: 400;
-
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #000000;
-
+  color: var(--rapollo-white);
+  background-color: var(--rapollo-dark);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: "DM Sans", sans-serif;
+  background-color: var(--rapollo-dark);
+}
+
+/* Buttons - dark red */
+.btn-primary {
+  padding: 0.75rem 1.75rem;
+  font-family: "Syne", sans-serif;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: #FAFAFA;
+  background: var(--rapollo-accent);
+  border: none;
+  border-radius: 6px;
+  transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+}
+.btn-primary:hover {
+  background: #991B1B;
+  box-shadow: 0 0 24px rgba(185, 28, 28, 0.4);
+}
+.btn-primary:active { transform: scale(0.98); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn-secondary {
+  padding: 0.75rem 1.75rem;
+  font-family: "Syne", sans-serif;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--rapollo-accent);
+  background: transparent;
+  border: 2px solid var(--rapollo-accent);
+  border-radius: 6px;
+  transition: background 0.2s, color 0.2s, transform 0.15s;
+}
+.btn-secondary:hover {
+  background: var(--rapollo-accent);
+  color: #FAFAFA;
+}
+.btn-secondary:active { transform: scale(0.98); }
+
+.btn-ghost {
+  padding: 0.75rem 1.25rem;
+  font-weight: 500;
+  font-size: 0.9375rem;
+  color: rgba(250, 250, 250, 0.75);
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  transition: color 0.2s, background 0.2s;
+}
+.btn-ghost:hover {
+  color: var(--rapollo-accent);
+  background: rgba(255, 255, 255, 0.06);
+}
+.btn-ghost:disabled { opacity: 0.5; }
+
+/* Cards - street */
+.card-street {
+  background: var(--rapollo-elevated);
+  border: 1px solid var(--rapollo-border);
+  border-radius: 8px;
+  overflow: hidden;
+  transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
+}
+.card-street:hover {
+  border-color: rgba(185, 28, 28, 0.4);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+/* Modals - modern, bigger */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+.modal-box {
+  background: var(--rapollo-elevated);
+  border: 1px solid var(--rapollo-border);
+  border-top: 3px solid var(--rapollo-accent);
+  border-radius: 16px;
+  max-height: calc(100vh - 3rem);
+  overflow: auto;
+  width: 100%;
+  max-width:  min(560px, calc(100vw - 2rem));
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
+}
+.modal-box-lg {
+  max-width: min(720px, calc(100vw - 2rem));
+}
+.modal-box-xl {
+  max-width: min(900px, calc(100vw - 2rem));
+}
+
+/* Section typography */
+.section-title {
+  font-family: "Syne", sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  letter-spacing: -0.02em;
+  color: var(--rapollo-white);
+  line-height: 1.2;
+}
+.section-title-accent {
+  color: var(--rapollo-accent);
+}
+.section-subtitle {
+  font-size: 1rem;
+  color: var(--rapollo-muted);
+  margin-top: 0.5rem;
+  max-width: 36rem;
+  margin-left: auto;
+  margin-right: auto;
+  line-height: 1.6;
+}
+
+/* Street label / pill */
+.street-label {
+  display: inline-block;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--rapollo-accent);
+  margin-bottom: 0.5rem;
+}
+
+/* Scrollbar - dark red */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(185, 28, 28, 0.5) transparent;
+}
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(185, 28, 28, 0.4);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(185, 28, 28, 0.6); }

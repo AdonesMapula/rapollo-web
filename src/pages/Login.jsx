@@ -37,27 +37,14 @@ export default function Login({ loginHandler, showAsModal = false, onClose }) {
         const user = userCredential.user;
       
         if (!user.emailVerified) {
-          setError("Thank You! Please continue your shopping!");
+          setError("Thank you! Please continue your shopping.");
           setLoading(false);
-          
-          // Close the modal after 2 seconds
-          setTimeout(() => {
-            if (showAsModal) {
-              onClose();
-            }
-          }, 1500);
-      
+          if (showAsModal) setTimeout(() => onClose(), 1500);
           return;
         }
-      
-        console.log("User logged in:", user);
         loginHandler && loginHandler(user);
-      
-        if (showAsModal) {
-          onClose();
-        } else {
-          navigate("/pages/home");
-        }
+        if (showAsModal) onClose();
+        else navigate("/");
       } catch (error) {
         setError("Invalid email or password");
         console.error("Login error:", error);
@@ -84,75 +71,38 @@ export default function Login({ loginHandler, showAsModal = false, onClose }) {
   };
 
   return (
-    <div
-      className={`flex h-screen  ${
-        showAsModal ? "fixed inset-0 bg-black/90 flex justify-center items-center" : ""
-      }`}
-    >
-      <div className={`w-3/4 bg-cover bg-center relative ${showAsModal ? "hidden" : ""}`} style={{ backgroundImage: `url(${loginBackground})` }}>
-        <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center">
-          <img src={rapolloLogo} alt="Rapollo Logo" className="w-3/4" />
+    <div className={`flex min-h-screen ${showAsModal ? "fixed inset-0 bg-black/90 justify-center items-center z-50 p-4" : ""}`}>
+      {!showAsModal && (
+        <div className="w-1/2 min-h-screen bg-cover bg-center relative hidden md:block" style={{ backgroundImage: `url(${loginBackground})` }}>
+          <div className="absolute inset-0 bg-rapollo-dark/80 flex items-center justify-center">
+            <img src={rapolloLogo} alt="Rapollo" className="max-w-xs" />
+          </div>
         </div>
-      </div>
+      )}
 
-      <div className={`w-1/2 flex items-center justify-center bg-gray-900 border-4 border-white/10 text-white ${showAsModal ? "w-150 p-6 rounded-lg shadow-lg bg-gray-800" : ""}`}>
-        <form className="w-2/3 p-8 rounded-lg shadow-lg" onSubmit={handleLogin}>
-          <h2 className="text-2xl font-bold text-center mb-6">Login</h2>
+      <div className={`flex items-center justify-center flex-1 ${showAsModal ? "w-full" : "w-full md:w-1/2"} bg-rapollo-surface text-white p-8`}>
+        <div className={`${showAsModal ? "bg-rapollo-elevated border border-white/10 rounded-xl p-6 w-full max-w-md" : "w-full max-w-sm"}`}>
+          <form onSubmit={handleLogin}>
+            <h2 className="font-display font-bold text-2xl text-center mb-6">Log in</h2>
+            {error && <p className="text-rapollo-accent text-sm mb-4 text-center">{error}</p>}
+            {resetMessage && <p className="text-green-400 text-sm mb-4 text-center">{resetMessage}</p>}
 
-          {error && <p className="text-red-500 text-sm mb-4 text-center">{error}</p>}
-          {resetMessage && <p className="text-green-500 text-sm mb-4 text-center">{resetMessage}</p>}
+            <label htmlFor="email" className="block text-white/70 text-sm mb-1">Email</label>
+            <input type="email" id="email" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full px-4 py-2.5 bg-rapollo-dark border border-white/10 rounded-street text-white placeholder-white/40 focus:outline-none focus:border-rapollo-accent mb-4" placeholder="you@example.com" required />
 
-          <div className="mb-4 text-left">
-            <label htmlFor="email" className="block text-gray-400 mb-2">Email</label>
-            <input
-              type="email"
-              id="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-2 bg-gray-800 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-gray-500"
-              placeholder="Enter your Email"
-              required
-            />
-          </div>
+            <label htmlFor="password" className="block text-white/70 text-sm mb-1">Password</label>
+            <input type="password" id="password" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full px-4 py-2.5 bg-rapollo-dark border border-white/10 rounded-street text-white placeholder-white/40 focus:outline-none focus:border-rapollo-accent mb-4" placeholder="••••••••" required />
 
-          <div className="mb-4 text-left">
-            <label htmlFor="password" className="block text-gray-400 mb-2">Password</label>
-            <input
-              type="password"
-              id="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-2 bg-gray-800 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-gray-500"
-              placeholder="Enter your Password"
-              required
-            />
-          </div>
+            <div className="flex justify-between text-sm mb-6">
+              <button type="button" onClick={handleForgotPassword} className="text-white/60 hover:text-rapollo-accent">Forgot password?</button>
+              <button type="button" onClick={() => navigate("/signup")} className="text-white/60 hover:text-rapollo-accent">Sign up</button>
+            </div>
 
-          <div className="flex justify-between mb-6">
-            <button type="button" onClick={handleForgotPassword} className="text-gray-400 text-sm hover:text-white">
-              Forgot password?
-            </button>
-            <button type="button" onClick={() => navigate("/signup")} className="text-gray-400 text-sm hover:text-white">
-              Sign Up
-            </button>
-          </div>
-
-          <button type="submit" className="w-full bg-gray-700 text-white py-2 rounded-md hover:bg-gray-600 transition" disabled={loading}>
-            {loading ? "Logging in..." : "Login"}
-          </button>
-
-          {showAsModal && (
-            <button onClick={onClose} className="mt-4 w-full bg-red-500 text-white py-2 rounded-md hover:bg-red-600 transition">
-              Close
-            </button>
-          )}
-          <button 
-            onClick={() => navigate("/home")} 
-            className="mt-4 px-4 py-2 bg-black/1 text-white/50 rounded hover:text-red-600"
-          >
-            Continue as Guest
-          </button>
-        </form>
+            <button type="submit" className="btn-primary w-full py-3" disabled={loading}>{loading ? "Signing in..." : "Sign in"}</button>
+            {showAsModal && <button type="button" onClick={onClose} className="btn-ghost w-full mt-3">Close</button>}
+            {!showAsModal && <button type="button" onClick={() => navigate("/")} className="btn-ghost w-full mt-3">Continue as guest</button>}
+          </form>
+        </div>
       </div>
     </div>
   );

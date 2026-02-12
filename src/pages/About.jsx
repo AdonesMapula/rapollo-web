@@ -1,54 +1,30 @@
 import React from "react";
 
 const About = () => {
+  const sections = [
+    { title: "Who We Are", body: "Rapollo is Cebu's pioneering hip-hop battle league, bringing raw and authentic rap culture to the forefront since 2010. What started as underground rap battles among friends has evolved into a movement that champions Cebuano talent and culture." },
+    { title: "Our Mission", body: "Rapollo is dedicated to providing a platform for local hip-hop artists to showcase their skills, embrace their mother tongue, and elevate the VisMin rap scene. We believe in breaking barriers, creating opportunities, and fostering a community where creativity thrives." },
+    { title: "Our Journey", body: "Rapollo has come a long way since its inception, growing from an underground scene into a movement that amplifies the voices of talented Cebuano artists. Through years of dedication, we've created a stronghold for hip-hop in the region." },
+    { title: "Our Impact", body: "Rapollo is more than just rap battles. We celebrate all elements of hip-hop—MCing, DJing, breaking, and graffiti—by curating events that highlight these art forms. Our community has grown beyond Cebu, attracting talents from across Visayas and Mindanao." },
+  ];
+
   return (
-    <div className="bg-black text-white min-h-screen w-full bg-cover bg-center bg-fixed font-hanuman" style={{ backgroundImage: "url('/src/assets/aboutbg.jpg')" }}>
-            
-      <div className="text-center pt-15">
-        <h1 className="text-4xl font-bold uppercase">RAPOLLO - UBEC CITY</h1>
-      </div>
-      
-      <div className="flex justify-center mt-10">
-        <img src="/src/assets/aboutus.jpg" alt="About Us" className="w-4/5 max-w-4xl rounded-2xl shadow-lg" />
-      </div>
-      
-      <div className="px-10 md:px-20 lg:px-40 py-12">
-        <section className="mb-12">
-          <h2 className="text-3xl text-left font-bold uppercase">Who We Are</h2>
-          <p className="text-lg text-white-400 mt-4 leading-relaxed">
-            Rapollo is Cebu’s pioneering hip-hop battle league, bringing raw and authentic rap culture
-            to the forefront since 2010. What started as underground rap battles among friends has
-            evolved into a movement that champions Cebuano talent and culture.
-          </p>
-        </section>
+    <div className="min-h-screen bg-rapollo-dark text-white font-body">
+      <header className="py-16 px-6 border-b border-rapollo-border">
+        <div className="max-w-2xl mx-auto text-center">
+          <h1 className="font-display font-bold text-3xl md:text-4xl tracking-tight text-white">Rapollo</h1>
+          <p className="mt-2 text-rapollo-accent font-medium text-sm uppercase tracking-widest">UBEC City</p>
+        </div>
+      </header>
 
-        <section className="mb-12">
-          <h2 className="text-3xl text-left font-bold uppercase">Our Mission</h2>
-          <p className="text-lg text-white-400 mt-4 leading-relaxed">
-            Rapollo is dedicated to providing a platform for local hip-hop artists to showcase their
-            skills, embrace their mother tongue, and elevate the VisMin rap scene. We believe in breaking
-            barriers, creating opportunities, and fostering a community where creativity thrives.
-          </p>
-        </section>
-
-        <section className="mb-12">
-          <h2 className="text-3xl text-left font-bold uppercase">Our Journey</h2>
-          <p className="text-lg text-white-400 mt-4 leading-relaxed">
-            Rapollo has come a long way since its inception, growing from an underground scene into
-            a movement that amplifies the voices of talented Cebuano artists. Through years of dedication,
-            we’ve created a stronghold for hip-hop in the region.
-          </p>
-        </section>
-
-        <section className="mb-12">
-          <h2 className="text-3xl text-left font-bold uppercase">Our Impact</h2>
-          <p className="text-lg text-white-400 mt-4 leading-relaxed">
-            Rapollo is more than just rap battles. We celebrate all elements of hip-hop—MCing, DJing,
-            breaking, and graffiti—by curating events that highlight these art forms. Our community has
-            grown beyond Cebu, attracting talents from across Visayas and Mindanao, and proving that
-            hip-hop in the South is alive and thriving.
-          </p>
-        </section>
+      <div className="max-w-2xl mx-auto px-6 py-16">
+        <img src="/src/assets/aboutus.jpg" alt="About Rapollo" className="w-full rounded-xl border border-rapollo-border mb-16" />
+        {sections.map(({ title, body }) => (
+          <section key={title} className="mb-14">
+            <h2 className="font-display font-semibold text-lg text-white mb-3">{title}</h2>
+            <p className="text-white/65 leading-relaxed">{body}</p>
+          </section>
+        ))}
       </div>
     </div>
   );

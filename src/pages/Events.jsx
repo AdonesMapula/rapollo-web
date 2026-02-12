@@ -2,8 +2,7 @@ import React, { useEffect, useState } from "react";
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "../firebase"; 
 import { motion, AnimatePresence } from "framer-motion";
-import { IoClose } from "react-icons/io5";
-import { FaChevronLeft, FaChevronRight, FaPlayCircle } from "react-icons/fa";
+import { FaChevronLeft, FaChevronRight, FaPlayCircle, FaTimes } from "react-icons/fa";
 
 const Events = () => {
   const [currentPage, setCurrentPage] = useState(1);
@@ -18,6 +17,8 @@ const Events = () => {
   const [selectedYear, setSelectedYear] = useState("All");
   const [currentIndex, setCurrentIndex] = useState(0);
   const [youtubeEvent, setYoutubeEvent] = useState(null);
+  const [playlistItems, setPlaylistItems] = useState([]);
+  const [playlistLoading, setPlaylistLoading] = useState(false);
 
   useEffect(() => {
     const fetchEvents = async () => {
@@ -58,188 +59,182 @@ const Events = () => {
 
   const events2024 = events.filter((event) => new Date(event.year).getFullYear() === 2024);
 
+  // Fetch playlist items from YouTube Data API when panel opens
+  useEffect(() => {
+    if (!youtubeEvent?.youtubePlaylistId) {
+      setPlaylistItems([]);
+      setPlaylistLoading(false);
+      return;
+    }
+    const apiKey = import.meta.env.VITE_YOUTUBE_API_KEY;
+    if (!apiKey) {
+      setPlaylistItems([]);
+      setPlaylistLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setPlaylistLoading(true);
+    setPlaylistItems([]);
+    const fetchPlaylist = async () => {
+      try {
+        const res = await fetch(
+          `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId=${encodeURIComponent(youtubeEvent.youtubePlaylistId)}&maxResults=50&key=${apiKey}`
+        );
+        const data = await res.json();
+        if (cancelled || !data.items) return;
+        const items = data.items
+          .filter((i) => i.snippet?.resourceId?.videoId)
+          .map((i) => ({
+            videoId: i.snippet.resourceId.videoId,
+            title: i.snippet.title || "Video",
+            thumbnail: i.snippet.thumbnails?.default?.url || i.snippet.thumbnails?.medium?.url || "",
+            position: i.snippet.position ?? 0,
+          }));
+        setPlaylistItems(items);
+      } catch (e) {
+        if (!cancelled) setPlaylistItems([]);
+      } finally {
+        if (!cancelled) setPlaylistLoading(false);
+      }
+    };
+    fetchPlaylist();
+    return () => { cancelled = true; };
+  }, [youtubeEvent?.youtubePlaylistId]);
+
   const nextSlide = () => setCurrentIndex((prev) => (prev + 1) % events2024.length);
   const prevSlide = () => setCurrentIndex((prev) => (prev - 1 + events2024.length) % events2024.length);
 
+  const panelOpen = !!youtubeEvent;
+  const PANEL_WIDTH = 420;
+
   return (
-    <div
-      className="bg-black text-white min-h-screen w-full bg-cover bg-center bg-fixed font-hanuman p-10"
-      style={{ backgroundImage: "url('/src/assets/rapollogif.gif')" }}
-    >
-      <div className="text-center mb-10">
-        <h2 className="text-red-600 text-3xl font-bold text-stroke">RECENT EVENTS</h2>
-        <p className="text-white/50 mt-2 text-stroke">Stay updated with our latest upcoming events. Don't miss out on the excitement!</p>
-      </div>
-
-      {events2024.length > 0 && (
-        <div className="relative w-full max-w-2xl mx-auto mb-10">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={currentIndex}
-              initial={{ opacity: 0, x: 50 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -50 }}
-              transition={{ duration: 0.5 }}
-              className="relative p-6 text-center"
-            >
-              <img
-                src={events2024[currentIndex].photo}
-                alt={events2024[currentIndex].name}
-                className="w-full max-h-50 object-cover rounded-lg border-4 border-white"
-              />
-            </motion.div>
-          </AnimatePresence>
-
-          {events2024.length > 1 && (
-            <div className="absolute top-1/2 left-0 right-0 flex justify-between px-4">
-              <button onClick={prevSlide} className="text-white text-stroke bg-gray-700 p-2 rounded-full hover:bg-gray-600">
-                ❮
-              </button>
-              <button onClick={nextSlide} className="text-white text-stroke bg-gray-700 p-2 rounded-full hover:bg-gray-600">
-                ❯
+    <div className="min-h-screen w-full bg-rapollo-dark text-white font-body">
+      {/* Left slide-in panel: event name + YouTube playlist — content shifts right, no overlay */}
+      <motion.aside
+        className="fixed left-0 top-0 bottom-0 z-40 bg-rapollo-elevated border-r border-rapollo-border shadow-xl flex flex-col overflow-hidden pt-20"
+        style={{ width: PANEL_WIDTH }}
+        initial={false}
+        animate={{ x: panelOpen ? 0 : -PANEL_WIDTH }}
+        transition={{ type: "tween", duration: 0.3, ease: [0.25, 0.46, 0.45, 0.94] }}
+      >
+        {youtubeEvent && (
+          <div className="flex flex-col h-full p-5 overflow-hidden">
+            <div className="flex items-center justify-between gap-2 mb-4 flex-shrink-0">
+              <h2 className="font-display font-bold text-lg text-white truncate">{youtubeEvent.name}</h2>
+              <button type="button" className="w-9 h-9 flex items-center justify-center rounded-lg text-white/50 hover:text-white hover:bg-white/10 flex-shrink-0" onClick={() => setYoutubeEvent(null)} aria-label="Close">
+                <FaTimes size={18} />
               </button>
             </div>
-          )}
-        </div>
-      )}
-
-      <div className="flex gap-10 bg-black/70 shadow-lg shadow-black rounded-3xl p-6">
-        <div className="w-full">
-        <div className="mb-4">
-            <input
-              type="text"
-              placeholder="Search events..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="p-2 w-full border border-gray-500 rounded-lg text-white"
-            />
-          </div>
-          <h3 className="text-4xl font-bold text-stroke1 text-white mb-4">EVENTS GALLERY</h3>
-          {filteredEvents.length > 0 ? (
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse">
-                <thead>
-                  <tr className="bg-black/70 text-left">
-                    <th className="p-4 text-white text-center text-xl font-bold border-b border-white/5">Photo</th>
-                    <th className="p-4 text-white text-center text-l font-bold border-b border-white/5">Event Name</th>
-                    <th className="p-4 text-white text-center text-xl font-bold border-b border-white/5">Description</th>
-                    <th className="p-4 text-white text-center text-xl font-bold border-b border-white/5">Playlist</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {currentEvents.map((event, index) => (
-                    <tr key={index} className="hover:bg-black transition">
-                      <td className="p-4 border-b border-gray-700">
-                        <img
-                          src={event.photo}
-                          alt={event.name}
-                          className="w-[400px] h-[100px] object-cover rounded-lg border-2 border-white/5"
-                        />
-                      </td>
-                      <td className="p-4 text-xl font-bold border-b text-white">{event.name}</td>
-                      <td className="p-4 text-lg border-b text-gray-300">{event.description}</td>
-                      <td className="p-4 border-b text-center">
-                      <button
-                        className="text-red-600 hover:text-red-400 cursor-pointer transition text-4xl"
-                        onClick={() => setYoutubeEvent(event)}
-                      >
-                        <FaPlayCircle />
-                      </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-
-            </div>
-          ) : (
-            <p className="text-gray-400">No events found for {selectedYear}.</p>
-          )}
-        </div>
-
-        <div className="w-1/15 flex flex-col text-lg font-semibold space-y-2 sticky top-0 p-4">
-        <button
-            onClick={() => setSelectedYear("All")}
-            className={`transition-all duration-300 ${
-              selectedYear === "All" ? "text-red-500 border-b-2 border-red-500" : "text-gray-400 hover:text-white"
-            }`}
-          >
-            All
-          </button>
-
-          {years.map((year) => (
-            <button
-              key={year}
-              onClick={() => setSelectedYear(year.toString())}
-              className={`transition-all duration-300 ${
-                selectedYear === year.toString() ? "text-red-500 border-b-2 border-red-500" : "text-gray-400 hover:text-white"
-              }`}
-            >
-              {year}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="flex justify-center gap-3 py-3 shadow-md mt-5">
-        <button
-          onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-          disabled={currentPage === 1}
-          className="p-2 bg-red-700 text-white rounded-lg disabled:opacity-50"
-        >
-          <FaChevronLeft />
-        </button>
-
-        <div className="flex gap-1">
-          {Array.from({ length: totalPages }, (_, i) => (
-            <span
-              key={i}
-              className={`text-xl ${currentPage === i + 1 ? "text-red-700" : "text-gray-400"}`}
-            >
-              ●
-            </span>
-          ))}
-        </div>
-
-        <button
-          onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
-          disabled={currentPage === totalPages}
-          className="p-2 bg-red-700 text-white rounded-lg disabled:opacity-50"
-        >
-          <FaChevronRight />
-        </button>
-      </div>
-
-
-      {youtubeEvent && (
-        <div
-          className="fixed inset-0 flex items-center justify-center bg-black/75 bg-opacity-80 z-50"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setYoutubeEvent(null);
-          }}
-        >
-          <div className="bg-black border-red-500 border-3 p-6 rounded-lg w-[90%] md:w-[60%] lg:w-[50%] relative">
-            <button
-              className="absolute top-3 right-3 text-gray-400 hover:text-white"
-              onClick={() => setYoutubeEvent(null)}
-            >
-              <IoClose size={24} />
-            </button>
-
-            <h3 className="text-xl font-bold text-center text-red-500 mb-4">{youtubeEvent.name}</h3>
-
-            <div className="relative w-full pt-[56.25%]">
+            <div className="rounded-xl overflow-hidden border border-rapollo-border flex-shrink-0" style={{ aspectRatio: "16/9" }}>
               <iframe
-                className="absolute top-0 left-0 w-full h-full rounded-lg"
+                className="w-full h-full"
                 src={`https://www.youtube.com/embed?listType=playlist&list=${youtubeEvent.youtubePlaylistId}`}
-                name={youtubeEvent.name}
+                title={youtubeEvent.name}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
-              ></iframe>
+              />
+            </div>
+            <div className="mt-3 flex flex-col min-h-0 flex-1 overflow-hidden">
+              <p className="text-white/70 text-xs font-semibold mb-2 flex-shrink-0">Playlist</p>
+              <div className="overflow-y-auto flex-1 min-h-0 pr-1 space-y-2">
+                {playlistLoading && <p className="text-white/50 text-sm">Loading playlist…</p>}
+                {!playlistLoading && playlistItems.length === 0 && <p className="text-white/50 text-sm">No videos in playlist.</p>}
+                {playlistItems.map((item) => (
+                  <a
+                    key={item.videoId}
+                    href={`https://www.youtube.com/watch?v=${item.videoId}&list=${youtubeEvent.youtubePlaylistId}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex gap-2 p-2 rounded-lg bg-white/5 border border-transparent hover:border-rapollo-border hover:bg-white/10 transition-colors"
+                  >
+                    <img src={item.thumbnail} alt="" className="w-16 h-9 object-cover rounded flex-shrink-0" />
+                    <span className="text-white/90 text-xs line-clamp-2 flex-1 min-w-0">{item.title}</span>
+                  </a>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </motion.aside>
 
+      {/* Main content — slides right when panel is open */}
+      <motion.main
+        className="min-h-screen flex flex-col transition-[margin] duration-300 ease-[cubic-bezier(0.25,0.46,0.45,0.94)]"
+        style={{ marginLeft: panelOpen ? PANEL_WIDTH : 0 }}
+      >
+        <header className="py-16 px-6 border-b border-rapollo-border">
+          <div className="max-w-5xl mx-auto">
+            <h1 className="font-display font-bold text-2xl md:text-3xl tracking-tight text-white">Recent events</h1>
+            <p className="text-rapollo-muted mt-2 text-sm">Stay updated. Don't miss out.</p>
+          </div>
+        </header>
+
+        <div className="max-w-5xl mx-auto px-6 py-10 flex-1 w-full">
+          {events2024.length > 0 && (
+            <div className="relative w-full max-w-2xl mx-auto mb-10">
+              <AnimatePresence mode="wait">
+                <motion.div key={currentIndex} initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} transition={{ duration: 0.4 }} className="relative">
+                  <img src={events2024[currentIndex].photo} alt={events2024[currentIndex].name} className="w-full aspect-video object-cover rounded-xl border border-rapollo-border" />
+                </motion.div>
+              </AnimatePresence>
+              {events2024.length > 1 && (
+                <div className="absolute top-1/2 left-0 right-0 flex justify-between px-2 -translate-y-1/2">
+                  <button type="button" onClick={prevSlide} className="p-2 bg-rapollo-elevated border border-rapollo-border rounded-full text-white hover:bg-rapollo-accent transition-colors">❮</button>
+                  <button type="button" onClick={nextSlide} className="p-2 bg-rapollo-elevated border border-rapollo-border rounded-full text-white hover:bg-rapollo-accent transition-colors">❯</button>
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="flex flex-col lg:flex-row gap-6 bg-rapollo-surface border border-rapollo-border rounded-xl p-6">
+            <div className="flex-1 min-w-0">
+              <input type="text" placeholder="Search events..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="w-full mb-4 px-4 py-2.5 bg-rapollo-dark border border-rapollo-border rounded-lg text-white placeholder-white/40 focus:outline-none focus:border-rapollo-accent" />
+              <h2 className="font-display font-semibold text-xl text-white mb-4">Events gallery</h2>
+              {filteredEvents.length > 0 ? (
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse">
+                    <thead>
+                      <tr className="border-b border-white/10">
+                        <th className="p-3 text-white/80 text-left text-sm font-semibold">Photo</th>
+                        <th className="p-3 text-white/80 text-left text-sm font-semibold">Event</th>
+                        <th className="p-3 text-white/80 text-left text-sm font-semibold hidden md:table-cell">Description</th>
+                        <th className="p-3 text-white/80 text-center text-sm font-semibold">Play</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {currentEvents.map((event) => (
+                        <tr key={event.id} className="border-b border-white/5 hover:bg-white/5 transition-colors">
+                          <td className="p-3"><img src={event.photo} alt={event.name} className="w-24 h-14 object-cover rounded-lg" /></td>
+                          <td className="p-3 font-medium text-white">{event.name}</td>
+                          <td className="p-3 text-white/60 text-sm hidden md:table-cell max-w-xs truncate">{event.description}</td>
+                          <td className="p-3 text-center">
+                            <button type="button" className="text-rapollo-accent hover:text-red-400 text-2xl" onClick={() => setYoutubeEvent(event)}><FaPlayCircle /></button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <p className="text-white/50">No events for {selectedYear}.</p>
+              )}
+            </div>
+
+            <div className="flex lg:flex-col gap-2 lg:w-32 flex-shrink-0">
+              <button type="button" onClick={() => setSelectedYear("All")} className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${selectedYear === "All" ? "bg-rapollo-accent text-white" : "bg-white/10 text-white/70 hover:bg-white/20"}`}>All</button>
+              {years.map((year) => (
+                <button type="button" key={year} onClick={() => setSelectedYear(year.toString())} className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${selectedYear === year.toString() ? "bg-rapollo-accent text-white" : "bg-white/10 text-white/70 hover:bg-white/20"}`}>{year}</button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex justify-center items-center gap-4 py-6">
+            <button type="button" onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))} disabled={currentPage === 1} className="btn-ghost py-2 px-4 disabled:opacity-50"><FaChevronLeft /></button>
+            <span className="text-white/60 text-sm">{currentPage} / {totalPages || 1}</span>
+            <button type="button" onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))} disabled={currentPage === totalPages} className="btn-ghost py-2 px-4 disabled:opacity-50"><FaChevronRight /></button>
+          </div>
+        </div>
+      </motion.main>
     </div>
   );
 };

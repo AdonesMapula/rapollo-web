@@ -1,85 +1,74 @@
 import { useEffect, useState } from "react";
-import { FaTimes, FaRegClock, FaRegCalendarAlt, FaPen } from "react-icons/fa";
+import { FaTimes } from "react-icons/fa";
 import { db, auth } from "../firebase";
 import { collection, query, where, getDocs } from "firebase/firestore";
 
-const ShopHistory = ({ onClose }) => {
+const ShopHistory = ({ onClose, inline = false }) => {
   const [history, setHistory] = useState([]);
 
   useEffect(() => {
     const fetchHistory = async () => {
       if (!auth.currentUser) return;
       const userEmail = auth.currentUser.email;
-
       const q = query(collection(db, "solditems"), where("email", "==", userEmail));
       const querySnapshot = await getDocs(q);
-
-      const transactions = querySnapshot.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-      }));
-
+      const transactions = querySnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
       setHistory(transactions);
     };
-
     fetchHistory();
   }, []);
-  
 
-  return (
-    <div className="fixed bottom-[5%] right-17 z-50 w-[90%] max-w-md bg-white p-4 rounded-lg shadow-lg" onClick={onClose}>
-      <div className="bg-white p-6 rounded-lg w-full text-red-600 font-bold relative" onClick={(e) => e.stopPropagation()}>
-        <button className="absolute top-1 right-1 text-gray-600 hover:text-red-500 hover:scale-115" onClick={onClose}>
-          <FaTimes size={20} />
-        </button>
-        <h2 className="text-xl font-semibold mb-4">Recent Orders</h2>
+  const sortedHistory = [...history].sort((a, b) => new Date(b.orderDate) - new Date(a.orderDate));
 
-        {history.length === 0 ? (
-        <p className="text-center text-gray-500">No order history found.</p>
-        ) : (
-        <div className="max-h-64 overflow-y-auto space-y-4">
-            {history
-            .sort((a, b) => new Date(b.orderDate) - new Date(a.orderDate))
-            .map((order) => {
-                let statusLabel = "Completed";
-                let statusColor = "bg-green-600";
-
-                if (order.status === "Pending") {
-                statusLabel = "Processing";
-                statusColor = "bg-yellow-600";
-                } else if (order.status === "Approved") {
-                statusLabel = "En Route";
-                statusColor = "bg-blue-600";
-                } else if (order.status === "Declined") {
-                statusLabel = "Cancelled";
-                statusColor = "bg-red-600";
-                }
-
-                return (
-                <div key={order.id} className="border border-s border-black/10 bg-white text-white p-4 rounded-lg shadow-md">
-                    <div className="flex justify-between items-center mb-2 ">
-                    <h3 className="text-red-600 font-semibold text-lg">
-                        Order Date: {order.orderDate ? order.orderDate.split("T")[0] : "N/A"}
-                    </h3>
-                    <span className={`px-3 py-1 text-xs font-semibold rounded ${statusColor}`}>
-                        {statusLabel}
-                    </span>
-                    </div>
-
-                    <div className="space-y-2">
-                    {order.cartItems.map((item, index) => (
-                        <div key={`${order.id}-${index}`} className="bg-white border border-s border-black/10 text-black p-3 rounded-md shadow">
-                        <p className="font-bold text-red-600">{item.name}</p>
-                        <p className="text-xs text-gray-700">Size: {item.size} | Qty: {item.quantity}</p>
-                        <p className="text-sm font-semibold">₱{item.price * item.quantity}</p>
-                        </div>
-                    ))}
-                    </div>
-                </div>
-                );
-            })}
+  const content = (
+    <div className={inline ? "h-full flex flex-col" : ""} onClick={inline ? undefined : onClose}>
+      <div className={`relative ${inline ? "flex-1 flex flex-col overflow-hidden" : ""}`} onClick={(e) => inline && e.stopPropagation()}>
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="font-display font-bold text-lg text-white">Recent orders</h2>
+          {onClose && (
+            <button type="button" className="w-9 h-9 flex items-center justify-center rounded-lg text-white/50 hover:text-white hover:bg-white/10" onClick={onClose} aria-label="Close">
+              <FaTimes size={18} />
+            </button>
+          )}
         </div>
+        {sortedHistory.length === 0 ? (
+          <p className="text-white/50 text-sm">No order history.</p>
+        ) : (
+          <div className="overflow-y-auto flex-1 min-h-0 space-y-3 pr-1">
+            {sortedHistory.map((order) => {
+              let statusLabel = "Completed";
+              let statusClass = "bg-green-600/80";
+              if (order.status === "Pending") { statusLabel = "Processing"; statusClass = "bg-amber-600/80"; }
+              else if (order.status === "Approved") { statusLabel = "En route"; statusClass = "bg-blue-600/80"; }
+              else if (order.status === "Declined") { statusLabel = "Cancelled"; statusClass = "bg-red-600/80"; }
+              return (
+                <div key={order.id} className="border border-rapollo-border rounded-lg p-3 bg-rapollo-elevated">
+                  <div className="flex justify-between items-center mb-2">
+                    <span className="text-white/70 text-xs">{order.orderDate ? order.orderDate.split("T")[0] : "N/A"}</span>
+                    <span className={`px-2 py-0.5 text-xs font-medium rounded ${statusClass} text-white`}>{statusLabel}</span>
+                  </div>
+                  <div className="space-y-1.5">
+                    {(order.cartItems || []).map((item, index) => (
+                      <div key={`${order.id}-${index}`} className="text-white/80 text-sm flex justify-between">
+                        <span className="truncate">{item.name}</span>
+                        <span className="text-rapollo-accent font-medium">₱{item.price * (item.quantity || 1)}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         )}
+      </div>
+    </div>
+  );
+
+  if (inline) return content;
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60" onClick={onClose}>
+      <div className="bg-rapollo-elevated border border-rapollo-border rounded-xl p-6 max-w-md w-full max-h-[80vh] overflow-hidden" onClick={(e) => e.stopPropagation()}>
+        {content}
       </div>
     </div>
   );

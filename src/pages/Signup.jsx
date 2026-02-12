@@ -57,113 +57,49 @@ export default function SignUp() {
   };
 
   return (
-    <div className="flex h-screen">
-      {/* Left side (Image) */}
-      <div className="w-3/4 bg-cover bg-center relative" style={{ backgroundImage: `url(${loginBackground})` }}>
-        <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center">
-          <img src={rapolloLogo} alt="Rapollo Logo" className="w-3/4" />
+    <div className="flex min-h-screen">
+      <div className="w-1/2 min-h-screen bg-cover bg-center relative hidden md:block" style={{ backgroundImage: `url(${loginBackground})` }}>
+        <div className="absolute inset-0 bg-rapollo-dark/80 flex items-center justify-center">
+          <img src={rapolloLogo} alt="Rapollo" className="max-w-xs" />
         </div>
       </div>
 
-      {/* Right side (Sign-up Form) */}
-      <div className="w-1/2 flex items-center justify-center bg-gray-900 text-white">
-        <form className="w-2/3 p-8 rounded-lg shadow-lg" onSubmit={handleSignUp}>
-          <h2 className="text-2xl font-bold text-center mb-6">Sign Up</h2>
+      <div className="flex-1 flex items-center justify-center bg-rapollo-charcoal text-white p-8">
+        <div className="w-full max-w-sm">
+          <form onSubmit={handleSignUp}>
+            <h2 className="font-display font-bold text-2xl text-center mb-6">Sign up</h2>
+            {error && <p className="text-rapollo-accent text-sm mb-4 text-center">{error}</p>}
+            {successMessage && <p className="text-green-400 text-sm mb-4 text-center">{successMessage}</p>}
 
-          {error && <p className="text-red-500 text-sm mb-4 text-center">{error}</p>}
-          {successMessage && <p className="text-green-500 text-sm mb-4 text-center">{successMessage}</p>}
+            <label htmlFor="email" className="block text-white/70 text-sm mb-1">Email</label>
+            <input type="email" id="email" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full px-4 py-2.5 bg-rapollo-dark border border-white/10 rounded-lg text-white placeholder-white/40 focus:outline-none focus:border-rapollo-accent mb-4" placeholder="you@example.com" required />
 
-          {/* Email Input */}
-          <div className="mb-4">
-            <label htmlFor="email" className="block text-gray-400 text-left mb-2">Email</label>
-            <input
-              type="email"
-              id="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-2 bg-gray-800 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-gray-500"
-              placeholder="Enter your Email"
-              required
-            />
-          </div>
+            <label htmlFor="password" className="block text-white/70 text-sm mb-1">Password</label>
+            <input type="password" id="password" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full px-4 py-2.5 bg-rapollo-dark border border-white/10 rounded-lg text-white placeholder-white/40 focus:outline-none focus:border-rapollo-accent mb-4" placeholder="••••••••" required />
 
-          {/* Password Input */}
-          <div className="mb-4">
-            <label htmlFor="password" className="block text-gray-400 text-left mb-2">Password</label>
-            <input
-              type="password"
-              id="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-2 bg-gray-800 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-gray-500"
-              placeholder="Enter your Password"
-              required
-            />
-          </div>
+            <label htmlFor="confirmPassword" className="block text-white/70 text-sm mb-1">Confirm password</label>
+            <input type="password" id="confirmPassword" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="w-full px-4 py-2.5 bg-rapollo-dark border border-white/10 rounded-lg text-white placeholder-white/40 focus:outline-none focus:border-rapollo-accent mb-4" placeholder="••••••••" required />
 
-          {/* Confirm Password Input */}
-          <div className="mb-4">
-            <label htmlFor="confirmPassword" className="block text-gray-400 text-left mb-2">Confirm Password</label>
-            <input
-              type="password"
-              id="confirmPassword"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              className="w-full px-4 py-2 bg-gray-800 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-gray-500"
-              placeholder="Confirm your Password"
-              required
-            />
-          </div>
+            <div className="flex items-start gap-2 mb-6">
+              <input type="checkbox" id="terms" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-1 rounded border-white/20 text-rapollo-accent focus:ring-rapollo-accent" />
+              <label htmlFor="terms" className="text-sm text-white/70 cursor-pointer">
+                I agree to the <button type="button" className="underline text-rapollo-accent hover:no-underline" onClick={() => setShowTerms(true)}>Terms & Conditions</button>
+              </label>
+            </div>
 
-          {/* Terms and Conditions Checkbox */}
-          <div className="flex items-center mb-6">
-            <input
-              type="checkbox"
-              id="terms"
-              checked={agreed}
-              onChange={(e) => setAgreed(e.target.checked)}
-              className="w-5 h-5 text-gray-400 cursor-pointer"
-            />
-            <label htmlFor="terms" className="ml-2 text-sm cursor-pointer text-gray-400">
-              I agree to the{" "}
-              <span className="underline cursor-pointer" onClick={() => setShowTerms(true)}>
-                Terms & Conditions
-              </span>
-            </label>
-          </div>
+            <button type="submit" className={`w-full py-3 rounded-lg font-semibold uppercase tracking-wider transition-colors ${agreed ? "btn-primary" : "bg-white/20 cursor-not-allowed text-white/50"}`} disabled={!agreed || loading}>
+              {loading ? "Signing up..." : "Sign up"}
+            </button>
 
-          {/* Sign-Up Button */}
-          <button
-            type="submit"
-            className={`w-full py-2 rounded-md transition ${agreed ? "bg-gray-700 hover:bg-gray-600" : "bg-gray-400 cursor-not-allowed"}`}
-            disabled={!agreed || loading}
-          >
-            {loading ? "Signing up..." : "Sign Up"}
-          </button>
-
-          {/* Redirect to Login */}
-          <p className="text-sm text-center mt-4">
-            Already have an account?{" "}
-            <span 
-              className="text-blue-400 hover:underline cursor-pointer"
-              onClick={() => navigate("/login")}
-            >
-              Log in here
-            </span>
-          </p>
-        </form>
+            <p className="text-sm text-center mt-4 text-white/60">
+              Already have an account? <button type="button" className="text-rapollo-accent hover:underline" onClick={() => navigate("/login")}>Log in</button>
+            </p>
+          </form>
+        </div>
       </div>
 
-      {/* Terms & Conditions Modal */}
       {showTerms && (
-        <TermsAndConditionsModal 
-          isOpen={showTerms} 
-          onClose={() => setShowTerms(false)} 
-          onAccept={() => {
-            setAgreed(true);
-            setShowTerms(false);
-          }}
-        />
+        <TermsAndConditionsModal isOpen={showTerms} onClose={() => setShowTerms(false)} onAccept={() => { setAgreed(true); setShowTerms(false); }} />
       )}
     </div>
   );

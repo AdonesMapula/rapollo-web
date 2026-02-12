@@ -21,35 +21,28 @@ const AppLayout = ({ user }) => {
   const hideNavAndFooter = location.pathname === "/login" || location.pathname === "/signup";
 
   return (
-    <>
+    <div className="flex flex-col min-h-screen bg-rapollo-dark">
       {!hideNavAndFooter && <Navbar />}
-      <ScrollToTop /> {/* Ensures scroll resets on navigation */}
-      <div className="content min-h-[100vh]">
+      <ScrollToTop />
+      <main className="content flex-1">
         <Routes>
-          {/* Home is accessible to all users */}
           <Route path="/" element={<Home />} />
-          <Route path="/home" element={<Home />} />
+          <Route path="/home" element={<Navigate to="/" replace />} />
 
-          {/* Auth routes */}
-          <Route path="/login" element={user ? <Navigate to="/home" /> : <Login />} />
-          <Route path="/signup" element={user ? <Navigate to="/home" /> : <Signup />} />
+          <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
+          <Route path="/signup" element={user ? <Navigate to="/" replace /> : <Signup />} />
 
-          {/* Publicly accessible pages */}
           <Route path="/about" element={<About />} />
           <Route path="/events" element={<Events />} />
           <Route path="/emcees" element={<Emcees />} />
           <Route path="/shop" element={<Shop />} />
           <Route path="/tickets" element={<Tickets />} />
 
-          {/* Protected route example */}
-          <Route path="/home" element={user ? <Home /> : <Navigate to="/login" />} />
-
-          {/* Catch all other routes */}
-          <Route path="*" element={<Navigate to="/" />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </div>
+      </main>
       {!hideNavAndFooter && <Footer />}
-    </>
+    </div>
   );
 };
 
@@ -68,8 +61,8 @@ const App = () => {
 
   if (loading)
     return (
-      <div className="flex items-center justify-center h-screen">
-        <p className="text-lg font-semibold">Loading...</p>
+      <div className="flex items-center justify-center min-h-screen bg-rapollo-dark">
+        <p className="font-display font-medium text-lg text-white/70">Loading…</p>
       </div>
     );
 

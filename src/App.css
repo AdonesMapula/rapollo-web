@@ -1,129 +1,96 @@
 @import "tailwindcss";
 
-
-html {
-  border-radius: 20px;
-  scrollbar-width: thin;
-  scrollbar-color: #9c9c9c3b #36363600;
-  font-family: hanuman, sans-serif;
-  background-color: black;
-}
-
-.text-stroke {
-  text-shadow: 
-    -1px -1px 0 black,  
-     1px -1px 0 black,
-    -1px  1px 0 black,
-     1px  1px 0 black;
-}
-
-.text-stroke1 {
-  text-shadow: 
-    -2px -2px 0 black,  
-     2px -2px 0 black,
-    -2px  2px 0 black,
-     2px  2px 0 black,
-    -2px  0px 0 black,
-     2px  0px 0 black,
-     0px -2px 0 black,
-     0px  2px 0 black;
-}
-
-body {
-  font-family: hanuman, sans-serif;
-  margin: 0;
-  padding: 0;
-}
-
 .navbar {
   position: fixed;
   top: 0;
-  width: 100vw;
+  left: 0;
+  right: 0;
+  width: 100%;
   display: flex;
-  justify-content: center; 
+  justify-content: center;
   align-items: center;
-  background: linear-gradient(to bottom, rgb(0, 0, 0) 40%, rgba(0, 0, 0, 0)); 
-  padding: 1rem 2rem;
+  background: rgba(12, 12, 12, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  padding: 0.875rem 1.5rem;
   z-index: 1000;
-  margin: 0;
+  border-bottom: 1px solid rgba(38, 38, 38, 0.8);
 }
 
 .navbar-links {
   list-style: none;
   display: flex;
-  justify-content: space-evenly; 
+  justify-content: center;
   align-items: center;
-  gap: 2rem; 
-  width: 100%; 
-  margin: 0; 
-  padding: 0; 
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
 }
 
 .nav-item {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 15px;
+  padding: 0.5rem 1rem;
   text-decoration: none;
-  color: white;
-  font-size: 16px;
-  font-weight: bold;
-  transition: color 0.3s ease-in-out;
+  color: rgba(250, 250, 250, 0.8);
+  font-family: "Syne", sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: color 0.2s, background 0.2s;
+  border-radius: 10px;
 }
 
 .nav-item:hover {
-  color: #ff0000;
-  transform: scale(1.1);
+  color: var(--rapollo-accent);
+  background: rgba(255, 255, 255, 0.04);
 }
 
 .nav-logo {
-  width: 50px;
+  width: 40px;
   height: auto;
-  transition: transform 0.3s ease-in-out;
+  transition: transform 0.2s, opacity 0.2s;
 }
 
 .nav-logo:hover {
-  transform: scale(1.1);
+  transform: scale(1.06);
+  opacity: 0.95;
 }
+
 .active-nav {
-  color: red;
-  transform: scale(1.1);
-  font-weight: bold;
+  color: var(--rapollo-accent);
+  font-weight: 600;
 }
 
-.logout-btn {
-  position: absolute;
-  right: 1rem; 
-  top: 50%;
-  transform: translateY(-50%);
-  background: rgba(0, 0, 0, 0.599);
-  border: 2px solid rgba(255, 0, 0, 0.34);
-  color: rgba(255, 255, 255, 0.34);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 16px;
-  cursor: pointer;
-  padding: 10px 15px;
-  transition: all 0.3s ease-in-out;
-  border-radius: 5px;
-  width: 70px;
-  overflow: hidden;
-  white-space: nowrap;
-}
-
-.logout-btn:hover {
-  width: 120px; 
-  background: red;
-  color: white;
+/* Mobile sidebar nav links */
+.nav-item-sidebar {
+  font-family: "Syne", sans-serif;
+  font-weight: 500;
+  transition: background 0.2s, color 0.2s;
 }
 
 .content {
-  padding-top: 2rem;
-  text-align: center;
+  padding-top: 1rem;
+  min-height: 100vh;
+  padding-bottom: 0;
+}
+@media (min-width: 768px) {
+  .content {
+    padding-top: 64px;
+  }
 }
 
-::-webkit-scrollbar {
-  width: 12px; 
-  height: 12px;
+.text-stroke {
+  text-shadow:
+    -1px -1px 0 #0C0C0C,
+    1px -1px 0 #0C0C0C,
+    -1px 1px 0 #0C0C0C,
+    1px 1px 0 #0C0C0C;
+}
+
+.text-stroke1 {
+  text-shadow:
+    -2px -2px 0 #0C0C0C,
+    2px -2px 0 #0C0C0C,
+    -2px 2px 0 #0C0C0C,
+    2px 2px 0 #0C0C0C;
 }

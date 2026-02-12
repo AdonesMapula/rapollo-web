@@ -156,26 +156,27 @@ const Tickets = () => {
   }
 
   return (
-    <div className="min-h-screen text-white flex justify-center items-center p-6 relative"
-    style={{ backgroundImage: "url('/src/assets/emceebg1.jpg')" }}S>
+    <div className="min-h-screen text-white bg-rapollo-dark font-body">
       <ToastContainer />
-      <div className={`max-w-6xl p-10 w-full flex flex-col md:flex-row gap-8 transition-all duration-300 ${showConfirm ? "blur-sm" : ""}`}>
-        
-        <div className="md:w-1/2 text-left border-gray-700">
-          <h2 className="text-2xl font-bold uppercase mb-4">Event Details</h2>
-          <p className="text-lg"><span className="font-bold">Event Name:</span> {eventData.eventName}</p>
-          <p className="text-lg"><span className="font-bold">Date & Time:</span> {new Date(eventData.eventDate).toLocaleString()}</p>
-          <p className="text-lg"><span className="font-bold">Location:</span> {eventData.venue}</p>
-          <p className="text-lg"><span className="font-bold">Price:</span> ₱{eventData.ticketPrice}</p>
+      <header className="py-12 px-6 border-b border-rapollo-border">
+        <div className="max-w-5xl mx-auto">
+          <h1 className="font-display font-bold text-2xl md:text-3xl tracking-tight text-white">Tickets</h1>
+        </div>
+      </header>
+      <div className={`max-w-5xl mx-auto p-6 md:p-10 w-full flex flex-col md:flex-row gap-10 transition-all duration-300 ${showConfirm ? "blur-sm" : ""}`}>
+        <div className="md:w-1/2 bg-rapollo-surface border border-rapollo-border rounded-xl p-6 text-left">
+          <h2 className="font-display font-semibold text-xl text-rapollo-accent mb-4">Event details</h2>
+          <p className="text-white/90"><span className="font-semibold text-white">Event:</span> {eventData.eventName}</p>
+          <p className="text-white/90 mt-2"><span className="font-semibold text-white">Date & Time:</span> {new Date(eventData.eventDate).toLocaleString()}</p>
+          <p className="text-white/90 mt-2"><span className="font-semibold text-white">Location:</span> {eventData.venue}</p>
+          <p className="text-rapollo-accent font-bold mt-2">₱{eventData.ticketPrice}</p>
           <img src={eventData.imageURL} alt="Event" className="mt-4 w-full rounded-lg" />
         </div>
 
-        <div className="md:w-1/2 p-10 border-gray-700">
-          <h2 className="text-2xl font-bold uppercase text-center mb-4">Wish to buy a ticket?</h2>
-          <p className="text-sm text-gray-400 text-center mb-4">Fill out this form now!</p>
-          <p className="text-lg">
-          <span className="font-bold text-red-600 pb-5 block">  Hurry! only {eventData.totalTickets} tickets Available!</span>
-          </p>
+        <div className="md:w-1/2 bg-rapollo-surface border border-rapollo-border rounded-xl p-8">
+          <h2 className="font-display font-semibold text-xl text-center text-white mb-2">Get your ticket</h2>
+          <p className="text-white/60 text-sm text-center mb-4">Fill out the form below.</p>
+          <p className="text-rapollo-accent font-semibold mb-4">Only {eventData.totalTickets} tickets left.</p>
           
           <form className="flex flex-col gap-7" onSubmit={handleSubmit}>
             {["fullName", "email", "phone", "quantity"].map((field, index) => (
@@ -231,18 +232,17 @@ const Tickets = () => {
 
             <div>
               <button
-                className="mt-4 w-full bg-red-600 hover:bg-red-700 text-white p-3 rounded-md font-bold"
-                onClick={() => {
+                type="submit"
+                className="btn-primary w-full py-3 mt-4"
+                onClick={(e) => {
                   if (!auth.currentUser) {
+                    e.preventDefault();
                     setShowLoginModal(true);
-                    return;
                   }
-                  setShowPaymentModal(true);
                 }}
               >
-                Proceed to Payment
+                Submit
               </button>
-
               {showLoginModal && <Login showAsModal={true} onClose={() => setShowLoginModal(false)} />}
             </div>
           </form>
@@ -250,44 +250,31 @@ const Tickets = () => {
 
       </div>
       {showAuthAlert && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black/90 bg-opacity-80 z-50">
-          <motion.div className="bg-white text-black p-6 rounded-lg shadow-lg max-w-sm w-full text-center border-4 border-red-600">
-            <h2 className="text-2xl font-extrabold uppercase text-red-600 animate-pulse">Yo! Hold Up! 🚨</h2>
-            <p className="mt-3 text-lg font-medium">You gotta sign in before checking out, fam! 🛒</p>
-            <button 
-              className="mt-4 w-full bg-red-600 hover:bg-red-700 text-white p-3 rounded-md font-bold uppercase" 
-              onClick={() => setShowAuthAlert(false)}
-            >
-              Aight, Got It! ✌️
-            </button>
+        <div className="modal-backdrop">
+          <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="modal-box p-8 text-center max-w-md z-10">
+            <h2 className="font-display font-bold text-xl text-rapollo-accent">Sign in required</h2>
+            <p className="mt-4 text-white/80">Sign in before purchasing tickets.</p>
+            <button type="button" className="btn-primary w-full mt-6 py-3.5" onClick={() => setShowAuthAlert(false)}>Got it</button>
           </motion.div>
         </div>
       )}
 
       {showConfirm && (
-        <div className="fixed inset-0 flex justify-center items-center bg-black/90 bg-opacity-50">
-          <div className="bg-gray-900 p-6 rounded-lg text-white w-96 text-center shadow-lg">
-            <h3 className="text-xl font-bold">Confirm Order</h3>
-            <p className="text-gray-400 mt-2">Is your information correct?</p>
-
-            <div className="mt-4 text-left text-sm bg-gray-800 p-4 rounded-lg">
-              <p><span className="font-bold">Full Name:</span> {formData.fullName}</p>
-              <p><span className="font-bold">Email:</span> {formData.email}</p>
-              <p><span className="font-bold">Phone:</span> {formData.phone}</p>
-              <p><span className="font-bold">Quantity:</span> {formData.quantity}</p>
-              <p><span className="font-bold">Payment Method:</span> {formData.paymentMethod}</p>
-              {formData.paymentMethod === "GCash" && imageFile && (
-                <p className="text-green-400">✔ Receipt Uploaded</p>
-              )}
+        <div className="modal-backdrop">
+          <div className="modal-box p-8 text-center max-w-md z-10">
+            <h3 className="font-display font-bold text-xl text-rapollo-accent">Confirm order</h3>
+            <p className="text-white/60 mt-3 text-sm">Is your information correct?</p>
+            <div className="mt-6 text-left text-sm bg-rapollo-surface p-5 rounded-xl border border-rapollo-border space-y-2">
+              <p><span className="text-white/80">Name:</span> {formData.fullName}</p>
+              <p><span className="text-white/80">Email:</span> {formData.email}</p>
+              <p><span className="text-white/80">Phone:</span> {formData.phone}</p>
+              <p><span className="text-white/80">Qty:</span> {formData.quantity}</p>
+              <p><span className="text-white/80">Payment:</span> {formData.paymentMethod}</p>
+              {formData.paymentMethod === "GCash" && imageFile && <p className="text-green-400">✔ Receipt uploaded</p>}
             </div>
-
-            <div className="flex justify-around mt-4">
-              <button onClick={() => setShowConfirm(false)} className="px-4 py-2 bg-gray-600 rounded-md hover:bg-gray-500">
-                Go Back
-              </button>
-              <button onClick={handleConfirm} className="px-4 py-2 bg-red-600 rounded-md hover:bg-red-500">
-                Proceed
-              </button>
+            <div className="flex gap-3 mt-6">
+              <button type="button" onClick={() => setShowConfirm(false)} className="btn-ghost flex-1 py-3.5">Back</button>
+              <button type="button" onClick={handleConfirm} className="btn-primary flex-1 py-3.5">Proceed</button>
             </div>
           </div>
         </div>
