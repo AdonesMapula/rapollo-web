@@ -9,7 +9,7 @@ const firebaseConfig = {
   storageBucket: "adminrapollo.appspot.com",
   messagingSenderId: "652848454297",
   appId: "1:652848454297:web:ccd9f5cd641a81cf543608",
-  measurementId: "G-FDG6Z65MF4"
+  measurementId: "G-FDG6Z65MF4" 
 };
 
 // Initialize Firebase
